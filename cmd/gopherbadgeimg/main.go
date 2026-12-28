@@ -5,6 +5,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"go/token"
 	"image"
 	"image/color"
 	_ "image/jpeg"
@@ -147,6 +148,12 @@ func WriteToBinFile(filename string, imageBits []byte) error {
 
 // Create a go file with the bytes hardcoded into a variable at build
 func WriteToGoFile(filename, variablename string, imageBits []byte) error {
+	// Validate the complete identifier, including the prefix used below, before
+	// creating the output file so invalid input cannot truncate an existing file.
+	if !token.IsIdentifier("r" + variablename) {
+		return fmt.Errorf("invalid generated variable name: %q", variablename)
+	}
+
 	outf, err := os.Create(filename)
 	if err != nil {
 		return err
